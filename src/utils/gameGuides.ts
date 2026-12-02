@@ -64,7 +64,7 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
   },
   'TETRIS': {
     title: 'TETRIS',
-    category: 'ARCADE',
+    category: 'PUZZLE',
     objective: [
       'Fit falling tetromino shapes to complete solid horizontal lines.',
       'Clearing lines awards points and clears space from reaching the top ceiling.',
@@ -170,6 +170,24 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
     tips: [
       'Clear multiple sections simultaneously for massive combo point multipliers.',
       'Always reserve room for bulky 3x3 blocks and 5-length straight bars.'
+    ]
+  },
+  'PAC-MAN': {
+    title: 'PAC-MAN',
+    category: 'ARCADE',
+    objective: [
+      'Navigate the neon maze and chomp all glowing pellets to clear the board.',
+      'Grab large Power Pellets to turn ghosts vulnerable and eat them for bonus points!',
+      'Avoid patrol ghosts while unpowered—you have 3 lives per run.'
+    ],
+    controls: [
+      { action: 'Steer Pac-Man', input: 'Swipe / Arrows / WASD' },
+      { action: 'Start Game', input: '▶ Play / Space / Enter' },
+      { action: 'Pause / Resume', input: '⏸ Pause / Esc / P' },
+    ],
+    tips: [
+      'Save Power Pellets until multiple ghosts corner you near a junction.',
+      'Bonus cherries appear in the maze center for +500 extra points!'
     ]
   },
   'TOM & JERRY': {

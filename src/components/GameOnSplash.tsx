@@ -57,13 +57,15 @@ export function GameOnSplash({ onFinish }: GameOnSplashProps) {
   const scanlineY = useSharedValue(-60);
   const pressPromptOpacity = useSharedValue(0);
 
-  const dismiss = useCallback(() => {
+  const dismiss = useCallback((fromTap: boolean = false) => {
     if (isDismissing) {
       onFinish();
       return;
     }
     setIsDismissing(true);
-    tapLight();
+    if (fromTap && Platform.OS !== 'web') {
+      tapLight();
+    }
 
     // Fast exit animation
     cardScale.value = withTiming(1.06, { duration: 200, easing: Easing.out(Easing.quad) });
@@ -76,8 +78,10 @@ export function GameOnSplash({ onFinish }: GameOnSplashProps) {
   }, [isDismissing, onFinish, cardScale, masterOpacity]);
 
   useEffect(() => {
-    // Initial tactile pulse
-    tapMedium();
+    // Initial tactile pulse on native only (avoids web pre-gesture vibrate warning)
+    if (Platform.OS !== 'web') {
+      tapMedium();
+    }
 
     // 1. Entrance of the main badge (spring pop with ease)
     cardOpacity.value = withTiming(1, { duration: 250 });
@@ -170,7 +174,7 @@ export function GameOnSplash({ onFinish }: GameOnSplashProps) {
 
   return (
     <Animated.View style={[styles.root, containerStyle]} pointerEvents="box-none">
-      <Pressable style={StyleSheet.absoluteFill} onPress={dismiss}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => dismiss(true)}>
         {/* Deep Cyber Background Gradient */}
         <LinearGradient
           colors={['#06040A', '#0D0B18', '#07050E']}

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, ScrollView, TextInput, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, withSequence } from 'react-native-reanimated';
 import { Colors, elegantShadow } from '../src/theme/colors';
 import { Fonts, FontSize } from '../src/theme/typography';
@@ -309,15 +310,15 @@ export default function Sudoku() {
 
           <View style={styles.statusBar}>
             <View style={[styles.statusPill, styles.panelBg]}>
-              <Text style={styles.statusIcon}>⏱</Text>
+              <Ionicons name="time-outline" size={14} color={ACCENT_BLUE} />
               <Text style={styles.statusValue}>{formatTime(timer)}</Text>
             </View>
             <View style={[styles.statusPill, styles.panelBg, { borderColor: mistakes > 0 ? `${DANGER}60` : 'transparent' }]}>
-              <Text style={styles.statusIcon}>✗</Text>
+              <Ionicons name="close-circle-outline" size={14} color={mistakes > 0 ? DANGER : '#CBD5E1'} />
               <Text style={[styles.statusValue, { color: mistakes > 0 ? DANGER : Colors.text.secondary }]}>{mistakes}/3</Text>
             </View>
             <View style={[styles.statusPill, styles.panelBg, { borderColor: hints > 0 ? `${WARNING}50` : 'transparent' }]}>
-              <Text style={styles.statusIcon}>💡</Text>
+              <Ionicons name="bulb-outline" size={14} color={hints > 0 ? WARNING : Colors.text.muted} />
               <Text style={[styles.statusValue, { color: hints > 0 ? WARNING : Colors.text.muted }]}>{hints}</Text>
             </View>
           </View>
@@ -456,7 +457,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     alignItems: 'center',
     paddingHorizontal: Spacing[2],
-    paddingTop: Spacing[1],
+    paddingTop: Spacing[3],
     paddingBottom: Spacing[8],
     gap: Spacing[3],
   },
@@ -475,8 +476,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize['2xs'],
     color: '#94A3B8',
-    letterSpacing: 1,
-    marginBottom: Spacing[1],
+    marginBottom: Spacing[2],
+    includeFontPadding: false,
   },
   segmented: {
     flexDirection: 'row',
@@ -495,7 +496,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize['2xs'],
     color: '#94A3B8',
-    letterSpacing: 0.5,
+    includeFontPadding: false,
   },
   statusBar: {
     flexDirection: 'row',
@@ -515,11 +516,14 @@ const styles = StyleSheet.create({
   },
   statusIcon: {
     fontSize: FontSize.xs,
+    color: '#CBD5E1',
+    includeFontPadding: false,
   },
   statusValue: {
     fontFamily: Fonts.heading,
     fontSize: FontSize.xs,
     color: Colors.text.primary,
+    includeFontPadding: false,
   },
   boardFrame: {
     alignItems: 'center',

@@ -157,16 +157,14 @@ const styles = StyleSheet.create({
   },
   btnText: {
     fontFamily: Fonts.sans,
-    fontWeight: '700',
     fontSize: FontSize.xs,
-    letterSpacing: 1,
+    includeFontPadding: false,
   },
   btnTextSecondary: {
     fontFamily: Fonts.sans,
-    fontWeight: '600',
     fontSize: FontSize.xs,
     color: '#E4E4E7',
-    letterSpacing: 0.8,
+    includeFontPadding: false,
   },
   extraContainer: {
     marginTop: 8,

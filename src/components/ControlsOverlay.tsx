@@ -168,10 +168,9 @@ const styles = StyleSheet.create({
   },
   headerText: {
     fontFamily: Fonts.sans,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 10,
     color: '#E2E8F0',
-    letterSpacing: 0.5,
+    includeFontPadding: false,
   },
   content: {
     paddingHorizontal: 14,
@@ -182,17 +181,18 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: Fonts.heading,
-    fontSize: 9,
+    fontSize: 8.5,
     color: '#A78BFA',
     marginBottom: 6,
-    letterSpacing: 0.8,
+    includeFontPadding: false,
   },
   instructionText: {
     fontFamily: Fonts.body,
-    fontSize: 13,
+    fontSize: 9.5,
     color: '#CBD5E1',
     marginBottom: 4,
-    lineHeight: 18,
+    lineHeight: 16,
+    includeFontPadding: false,
   },
   controlsGrid: {
     flexWrap: 'wrap',

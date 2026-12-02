@@ -310,8 +310,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize.xs,
     color: '#94A3B8',
-    letterSpacing: 2,
     marginBottom: Spacing[1],
+    includeFontPadding: false,
   },
   seg: {
     flexDirection: 'row',
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize.xs,
     color: '#94A3B8',
-    letterSpacing: 0.5,
+    includeFontPadding: false,
   },
 
   // Score
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   // Turn
   turnRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing[2], height: 24 },
   turnDot: { width: 10, height: 10, borderRadius: 5 },
-  turnText: { fontFamily: Fonts.heading, fontSize: FontSize.sm, letterSpacing: 2 },
+  turnText: { fontFamily: Fonts.heading, fontSize: FontSize.sm, includeFontPadding: false },
 
   // Board
   boardFrame: {
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize['2xs'],
     color: ACCENT,
-    letterSpacing: 2,
+    includeFontPadding: false,
     textShadowColor: ACCENT,
     textShadowRadius: 6,
   },

@@ -51,11 +51,21 @@ const AnimatedTile = memo(({ tile, cellSize }: { tile: TileData; cellSize: numbe
     const scale = useSharedValue(isNew ? 0 : 1);
     const animX = useSharedValue(c * (cellSize + Spacing[2]));
     const animY = useSharedValue(r * (cellSize + Spacing[2]));
+    const prevCellSize = useRef(cellSize);
     
     useEffect(() => {
-        // Slide animation
-        animX.value = withTiming(c * (cellSize + Spacing[2]), { duration: 120, easing: Easing.out(Easing.quad) });
-        animY.value = withTiming(r * (cellSize + Spacing[2]), { duration: 120, easing: Easing.out(Easing.quad) });
+        const targetX = c * (cellSize + Spacing[2]);
+        const targetY = r * (cellSize + Spacing[2]);
+
+        if (prevCellSize.current !== cellSize) {
+            prevCellSize.current = cellSize;
+            animX.value = targetX;
+            animY.value = targetY;
+        } else {
+            // Slide animation
+            animX.value = withTiming(targetX, { duration: 120, easing: Easing.out(Easing.quad) });
+            animY.value = withTiming(targetY, { duration: 120, easing: Easing.out(Easing.quad) });
+        }
 
         // Pop animation
         if (isNew) {
@@ -111,10 +121,11 @@ import { useEngine, Game2048Engine, Direction2048 } from '../src/engines';
 export default function Game2048() {
   const [gameState, engine] = useEngine(() => new Game2048Engine());
   const { board, score, highScore, gameOver } = gameState;
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
 
-  const maxBoard = Math.min(width - 32, 440);
-  const cellSize = Math.floor((maxBoard - Spacing[2] * 5) / 4);
+  const availableBoard = Math.min(width - 32, height - 180, 440);
+  const cellSize = Math.max(48, Math.floor((availableBoard - Spacing[2] * 2 - Spacing[1] * 8 - 2) / 4));
+  const maxBoard = cellSize * 4 + Spacing[1] * 8 + Spacing[2] * 2 + 2;
 
   const [gameStarted, setGameStarted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -251,13 +262,13 @@ export default function Game2048() {
                         {!gameStarted && !gameOver && (
                           <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', zIndex: 50, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 4 }]}>
                             <TouchableOpacity onPress={startGame} activeOpacity={0.7} style={{ paddingHorizontal: 20, paddingVertical: 10, borderRadius: 4, borderWidth: 2, borderColor: ACCENT, backgroundColor: '#0C061A' }}>
-                              <Text style={{ fontFamily: Fonts.heading, fontSize: FontSize.md, color: ACCENT, letterSpacing: 2 }}>▶ START</Text>
+                              <Text style={{ fontFamily: Fonts.heading, fontSize: FontSize.md, color: ACCENT, includeFontPadding: false }}>▶ START</Text>
                             </TouchableOpacity>
                           </View>
                         )}
                         {isPaused && (
                           <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', zIndex: 50, backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: 4 }]}>
-                            <Text style={{ fontFamily: Fonts.heading, fontSize: FontSize.xl, color: ACCENT, letterSpacing: 4 }}>PAUSED</Text>
+                            <Text style={{ fontFamily: Fonts.heading, fontSize: FontSize.xl, color: ACCENT, includeFontPadding: false }}>PAUSED</Text>
                           </View>
                         )}
 
@@ -355,7 +366,7 @@ const styles = StyleSheet.create({
   },
   tileWrapper: {
     position: 'absolute',
-    margin: Spacing[2], // Matches the padding + margin of the background grid
+    margin: Spacing[2] + Spacing[1], // Matches board padding (4px) + cell margin (2px) = 6px
   },
   tileInner: {
     flex: 1,
@@ -367,5 +378,6 @@ const styles = StyleSheet.create({
   },
   cellText: {
     fontFamily: Fonts.heading,
+    includeFontPadding: false,
   },
 });

@@ -65,6 +65,15 @@ export class HowToPlayModal extends React.Component<HowToPlayModalProps, HowToPl
     if (GAME_GUIDES[upperKey]) {
       return GAME_GUIDES[upperKey];
     }
+    if (upperKey.includes('DINO')) {
+      return GAME_GUIDES['DINO JUMP'];
+    }
+    if (upperKey.includes('BLOCKODOKU') || upperKey.includes('BLOCKUDOKU')) {
+      return GAME_GUIDES['BLOCKUDOKU'];
+    }
+    if (upperKey.includes('PAC')) {
+      return GAME_GUIDES['PAC-MAN'];
+    }
     // Partial search match
     for (const k of Object.keys(GAME_GUIDES)) {
       if (upperKey.includes(k) || k.includes(upperKey)) {
@@ -115,12 +124,12 @@ export class HowToPlayModal extends React.Component<HowToPlayModalProps, HowToPl
             {/* Top Modal Header Bar */}
             <View style={styles.headerBar}>
               <View style={styles.headerTitleRow}>
-                <Ionicons name="game-controller" size={16} color={accentColor} />
-                <Text style={styles.dialogTitle}>
+                <Ionicons name="game-controller" size={16} color={accentColor} style={{ flexShrink: 0 }} />
+                <Text style={styles.dialogTitle} numberOfLines={1} ellipsizeMode="tail">
                   {guide.title} GUIDE
                 </Text>
                 <View style={[styles.catPill, { borderColor: `${accentColor}50` }]}>
-                  <Text style={[styles.catText, { color: accentColor }]}>
+                  <Text style={[styles.catText, { color: accentColor }]} numberOfLines={1}>
                     {guide.category}
                   </Text>
                 </View>
@@ -253,38 +262,44 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     backgroundColor: '#0E0D16',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255, 255, 255, 0.08)',
   },
   headerTitleRow: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
+    marginRight: 8,
   },
   dialogTitle: {
     fontFamily: Fonts.pixel,
-    fontSize: 12,
+    fontSize: 10.5,
     color: '#FFFFFF',
-    letterSpacing: 1.2,
+    flexShrink: 1,
+    includeFontPadding: false,
   },
   catPill: {
     paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingVertical: 3,
     borderRadius: 3,
     borderWidth: 1,
+    flexShrink: 0,
     backgroundColor: 'rgba(255, 255, 255, 0.04)',
   },
   catText: {
     fontFamily: Fonts.pixel,
     fontSize: 7,
-    letterSpacing: 0.8,
+    includeFontPadding: false,
   },
   closeBtn: {
     width: 32,
     height: 32,
+    flexShrink: 0,
     borderRadius: 6,
     backgroundColor: '#181624',
     borderWidth: 1,
@@ -299,7 +314,7 @@ const styles = StyleSheet.create({
     flexGrow: 0,
   },
   bodyContent: {
-    padding: 18,
+    padding: 16,
     gap: 16,
   },
   section: {
@@ -314,12 +329,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.pixel,
     fontSize: 7.5,
     color: '#64748B',
-    letterSpacing: 0.8,
+    includeFontPadding: false,
   },
   sectionTitle: {
     fontFamily: Fonts.pixel,
-    fontSize: 10,
-    letterSpacing: 1.2,
+    fontSize: 9.5,
+    includeFontPadding: false,
   },
   objectiveCard: {
     backgroundColor: '#171524',
@@ -327,7 +342,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.06)',
     padding: 12,
-    gap: 8,
+    gap: 10,
   },
   ruleRow: {
     flexDirection: 'row',
@@ -338,51 +353,52 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.pixel,
     fontSize: 7,
     marginTop: 4,
+    includeFontPadding: false,
   },
   ruleText: {
     flex: 1,
     fontFamily: Fonts.sans,
-    fontSize: 12.5,
+    fontSize: 9.5,
     color: '#E2E8F0',
-    lineHeight: 18,
+    lineHeight: 16,
+    includeFontPadding: false,
   },
   controlsGrid: {
     gap: 8,
   },
   controlItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
     backgroundColor: '#171524',
     borderRadius: 6,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.06)',
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    gap: 10,
+    paddingVertical: 10,
+    gap: 6,
   },
   keyCap: {
     backgroundColor: '#0E0D16',
     borderRadius: 4,
     borderWidth: 1,
     paddingHorizontal: 8,
-    paddingVertical: 4,
-    minWidth: 90,
-    alignItems: 'center',
+    paddingVertical: 5,
+    maxWidth: '100%',
+    alignItems: 'flex-start',
   },
   keyText: {
     fontFamily: Fonts.pixel,
     fontSize: 8,
     color: '#CBD5E1',
-    letterSpacing: 0.6,
+    includeFontPadding: false,
   },
   actionText: {
-    flex: 1,
     fontFamily: Fonts.sans,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 9.5,
     color: '#F1F5F9',
-    textAlign: 'right',
+    textAlign: 'left',
+    lineHeight: 15,
+    includeFontPadding: false,
   },
   tipCard: {
     backgroundColor: 'rgba(245, 158, 11, 0.08)',
@@ -390,20 +406,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(245, 158, 11, 0.25)',
     padding: 12,
-    gap: 8,
+    gap: 10,
   },
   tipBullet: {
     fontFamily: Fonts.pixel,
     fontSize: 8,
     color: '#FBBF24',
     marginTop: 3,
+    includeFontPadding: false,
   },
   tipText: {
     flex: 1,
     fontFamily: Fonts.sans,
-    fontSize: 12,
+    fontSize: 9.5,
     color: '#FDE68A',
-    lineHeight: 17,
+    lineHeight: 16,
+    includeFontPadding: false,
   },
   footer: {
     padding: 14,
@@ -428,6 +446,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.pixel,
     fontSize: 9.5,
     color: '#FFFFFF',
-    letterSpacing: 1.2,
+    includeFontPadding: false,
   },
 });

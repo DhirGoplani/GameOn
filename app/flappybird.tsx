@@ -635,6 +635,8 @@ const styles = StyleSheet.create({
   },
   readyCard: {
     alignItems: 'center',
+    marginHorizontal: 20,
+    maxWidth: 340,
     paddingHorizontal: Spacing[6],
     paddingVertical: Spacing[5],
     borderRadius: 14,
@@ -651,15 +653,18 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize.lg,
     color: '#00E5FF',
-    letterSpacing: 2,
     marginBottom: Spacing[2],
+    textAlign: 'center',
+    includeFontPadding: false,
   },
   readySubtitle: {
     fontFamily: Fonts.sans,
     fontSize: FontSize.xs,
     color: '#E2E8F0',
-    letterSpacing: 0.5,
+    textAlign: 'center',
+    lineHeight: 15,
     marginBottom: Spacing[4],
+    includeFontPadding: false,
   },
   actionBtn: {
     paddingHorizontal: Spacing[6],
@@ -678,7 +683,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize.xs,
     color: '#FFFFFF',
-    letterSpacing: 1.5,
+    includeFontPadding: false,
   },
   pauseCard: {
     padding: Spacing[6],
@@ -697,7 +702,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize.xl,
     color: '#00E5FF',
-    letterSpacing: 2,
+    includeFontPadding: false,
   },
   headerWrapper: {
     width: '100%',

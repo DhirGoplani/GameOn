@@ -102,50 +102,99 @@ export class GameHeader extends BaseHeader<GameHeaderProps, GameHeaderState> {
       style,
     } = this.props;
 
-    const isMobile = this.isMobile();
+    const winW = this.getWindowWidth();
+    const isMobile = winW < 560;
+    const isNarrow = winW < 360;
     const hasScores = score !== undefined || highScore !== undefined;
 
     return (
-      <View style={[styles.outerContainer, style]} pointerEvents="box-none">
-        <View style={styles.innerContainer} pointerEvents="box-none">
+      <View
+        style={[
+          styles.outerContainer,
+          isNarrow && { paddingVertical: 10 },
+          style,
+        ]}
+        pointerEvents="box-none"
+      >
+        <View
+          style={[
+            styles.innerContainer,
+            isMobile && { paddingHorizontal: isNarrow ? 8 : 12, gap: isNarrow ? 4 : 6 },
+          ]}
+          pointerEvents="box-none"
+        >
           {/* Left Column: Lobby Action Button + How To Play Button */}
-          <View style={styles.leftSection}>
+          <View
+            style={[
+              styles.leftSection,
+              isMobile && { minWidth: 0, flexShrink: 0, gap: isNarrow ? 4 : 6 },
+            ]}
+          >
             <Pressable
               onPress={this.handleBackPress}
               style={({ pressed }) => [
                 styles.backButton,
+                isMobile && { paddingHorizontal: isNarrow ? 8 : 10, paddingVertical: 7, gap: 4 },
                 pressed && styles.backButtonPressed,
               ]}
               hitSlop={8}
             >
-              <Ionicons name="arrow-back" size={13} color="#CBD5E1" />
-              <Text style={styles.backButtonText}>LOBBY</Text>
+              <Ionicons name="arrow-back" size={isNarrow ? 12 : 13} color="#CBD5E1" />
+              <Text
+                style={[styles.backButtonText, isNarrow && { fontSize: 8 }]}
+                numberOfLines={1}
+              >
+                LOBBY
+              </Text>
             </Pressable>
 
             <Pressable
               onPress={this.openHelp}
               style={({ pressed }) => [
                 styles.helpButton,
+                isMobile && { paddingHorizontal: isNarrow ? 7 : 9, paddingVertical: 7 },
                 pressed && styles.helpButtonPressed,
               ]}
               hitSlop={8}
             >
               <Ionicons name="help-circle-outline" size={14} color="#A78BFA" />
-              {!isMobile && <Text style={styles.helpButtonText}>GUIDE</Text>}
+              {!isMobile && <Text style={styles.helpButtonText} numberOfLines={1}>GUIDE</Text>}
             </Pressable>
           </View>
 
-          {/* Center Column: Game Title & Category Badge (Strictly Centered & Unified) */}
-          <View style={styles.centerSection} pointerEvents="box-none">
-            <View style={styles.titleBadge}>
-              <View style={styles.statusLed} />
-              <Text style={styles.titleText} numberOfLines={1}>
+          {/* Center Column: Game Title & Category Badge (Bounded & Never Overlaps Sides) */}
+          <View
+            style={[
+              styles.centerSection,
+              isMobile && { paddingHorizontal: 2 },
+            ]}
+            pointerEvents="box-none"
+          >
+            <View
+              style={[
+                styles.titleBadge,
+                isMobile && {
+                  paddingHorizontal: isNarrow ? 8 : 10,
+                  paddingVertical: isNarrow ? 6 : 8,
+                  gap: isNarrow ? 5 : 7,
+                },
+              ]}
+            >
+              <View style={[styles.statusLed, isNarrow && { width: 6, height: 6, borderRadius: 3 }]} />
+              <Text
+                style={[
+                  styles.titleText,
+                  isMobile && { fontSize: isNarrow ? 9 : 11 },
+                ]}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
                 {title.toUpperCase()}
               </Text>
 
               {category && !isMobile && (
                 <View style={styles.categoryBadge}>
-                  <Text style={styles.categoryText}>
+                  <Text style={styles.categoryText} numberOfLines={1}>
                     {category.toUpperCase()}
                   </Text>
                 </View>
@@ -154,18 +203,28 @@ export class GameHeader extends BaseHeader<GameHeaderProps, GameHeaderState> {
           </View>
 
           {/* Right Column: Unified Score Chips / Controls */}
-          <View style={styles.rightSection} pointerEvents="box-none">
-            {hasScores && !isMobile && (
-              <View style={styles.scoreRow}>
-                {score !== undefined &&
-                  this.renderScoreChip(scoreLabel, score, false)}
-                {highScore !== undefined &&
-                  this.renderScoreChip(highScoreLabel, highScore, true)}
-              </View>
-            )}
+          {(hasScores && !isMobile) || rightContent ? (
+            <View
+              style={[
+                styles.rightSection,
+                isMobile && { minWidth: 0, flexShrink: 0, gap: 6 },
+              ]}
+              pointerEvents="box-none"
+            >
+              {hasScores && !isMobile && (
+                <View style={styles.scoreRow}>
+                  {score !== undefined &&
+                    this.renderScoreChip(scoreLabel, score, false)}
+                  {highScore !== undefined &&
+                    this.renderScoreChip(highScoreLabel, highScore, true)}
+                </View>
+              )}
 
-            {rightContent}
-          </View>
+              {rightContent}
+            </View>
+          ) : (
+            !isMobile && <View style={styles.rightSection} pointerEvents="none" />
+          )}
         </View>
 
         {/* Mobile Sub-Score Ribbon */}
@@ -280,6 +339,7 @@ const styles = StyleSheet.create({
   // ── Center: Title & Category Badge ──────────────────────────────────────────
   centerSection: {
     flex: 1,
+    minWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
@@ -287,6 +347,8 @@ const styles = StyleSheet.create({
   titleBadge: {
     flexDirection: 'row',
     alignItems: 'center',
+    maxWidth: '100%',
+    flexShrink: 1,
     gap: 10,
     backgroundColor: '#141320',
     paddingHorizontal: 16,
@@ -305,6 +367,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
+    flexShrink: 0,
     backgroundColor: '#10B981',
     shadowColor: '#10B981',
     shadowOffset: { width: 0, height: 0 },
@@ -315,6 +378,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.pixel,
     fontSize: 13,
     color: '#FFFFFF',
+    flexShrink: 1,
     includeFontPadding: false,
     textShadowColor: 'rgba(167, 139, 250, 0.60)',
     textShadowOffset: { width: 0, height: 2 },
@@ -379,11 +443,12 @@ const styles = StyleSheet.create({
   // ── Mobile Score Row ────────────────────────────────────────────────────────
   mobileScoreRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
     marginTop: 8,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     width: '100%',
   },
 });

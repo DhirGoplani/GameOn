@@ -103,8 +103,8 @@ export default function Home() {
         <View style={[styles.navbarOuter, { paddingHorizontal: HORIZONTAL_PAD }]}>
           <View style={[styles.navbarInner, { maxWidth: CONTENT_MAX_W }]}>
             <View style={styles.brandGroup}>
-              <View style={styles.logoBadge}>
-                <Text style={styles.logoText} numberOfLines={1}>
+              <View style={[styles.logoBadge, isMobile && { paddingHorizontal: 12, paddingVertical: 8 }]}>
+                <Text style={[styles.logoText, isMobile && { fontSize: 14 }]} numberOfLines={1}>
                   GAMEON
                 </Text>
               </View>
@@ -115,6 +115,7 @@ export default function Home() {
               onPress={handleToggleSound}
               style={({ pressed }) => [
                 styles.soundToggleBtn,
+                isMobile && { paddingHorizontal: 9, paddingVertical: 6, gap: 5 },
                 pressed && styles.soundToggleBtnPressed,
               ]}
               hitSlop={8}
@@ -140,7 +141,7 @@ export default function Home() {
         >
           <View style={{ width: contentWidth }}>
             {/* Crazy-but-Elegant Arcade Launcher Hero Marquee */}
-            <View style={styles.heroBanner}>
+            <View style={[styles.heroBanner, isMobile && { paddingHorizontal: 16, paddingVertical: 15 }]}>
               {/* Corner Rivet Accents */}
               <View style={[styles.cornerRivet, styles.cornerTopLeft]}><Text style={styles.cornerRivetText}>+</Text></View>
               <View style={[styles.cornerRivet, styles.cornerTopRight]}><Text style={styles.cornerRivetText}>+</Text></View>
@@ -171,12 +172,17 @@ export default function Home() {
             </View>
 
             {/* Symmetrical Category Navigation */}
-            <View style={styles.categorySection}>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.categoryTabsScroll}
-              >
+            <View
+              style={[
+                styles.categorySection,
+                isTabletOrDesktop && {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                },
+              ]}
+            >
+              <View style={styles.categoryTabs}>
                 {CATEGORIES.map((cat) => {
                   const isActive = activeCategory === cat;
                   return (
@@ -185,12 +191,14 @@ export default function Home() {
                       onPress={() => setActiveCategory(cat)}
                       style={[
                         styles.catTab,
+                        isMobile && { paddingHorizontal: 9, paddingVertical: 7 },
                         isActive && styles.catTabActive,
                       ]}
                     >
                       <Text
                         style={[
                           styles.catTabText,
+                          isMobile && { fontSize: 7.5 },
                           isActive && styles.catTabTextActive,
                         ]}
                         numberOfLines={1}
@@ -200,29 +208,48 @@ export default function Home() {
                     </Pressable>
                   );
                 })}
-              </ScrollView>
+              </View>
 
               <Text style={styles.gameCountNotice} numberOfLines={1}>
                 CATALOG: {filteredGames.length}/{allGames.length}
               </Text>
             </View>
 
-            {/* Symmetrical Grid of Game Cards */}
-            <View style={[styles.grid, { gap: GUTTER }]}>
-              {filteredGames.map((game) => (
-                <GameCard
-                  key={game.id}
-                  id={game.id}
-                  title={game.title}
-                  route={game.route}
-                  accentColor={game.accent}
-                  image={game.image}
-                  cardWidth={cardWidth}
-                  category={game.category}
-                  players={game.players}
-                />
-              ))}
-            </View>
+            {/* Symmetrical Grid of Game Cards or Empty State */}
+            {filteredGames.length > 0 ? (
+              <View style={[styles.grid, { gap: GUTTER }]}>
+                {filteredGames.map((game) => (
+                  <GameCard
+                    key={game.id}
+                    id={game.id}
+                    title={game.title}
+                    route={game.route}
+                    accentColor={game.accent}
+                    image={game.image}
+                    cardWidth={cardWidth}
+                    category={game.category}
+                    players={game.players}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View style={styles.emptyStateCard}>
+                <Ionicons name="game-controller-outline" size={28} color="#8B5CF6" />
+                <Text style={styles.emptyStateTitle}>NO CARTRIDGES FOUND</Text>
+                <Text style={styles.emptyStateSubtitle}>
+                  No games are currently registered under {activeCategory}.
+                </Text>
+                <Pressable
+                  onPress={() => setActiveCategory('ALL')}
+                  style={({ pressed }) => [
+                    styles.emptyStateBtn,
+                    pressed && { opacity: 0.8 },
+                  ]}
+                >
+                  <Text style={styles.emptyStateBtnText} numberOfLines={1}>SHOW ALL GAMES</Text>
+                </Pressable>
+              </View>
+            )}
 
           </View>
         </ScrollView>
@@ -412,8 +439,9 @@ const styles = StyleSheet.create({
   },
   heroMicroHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     marginBottom: 8,
   },
   heroStatusTag: {
@@ -526,11 +554,11 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     gap: 8,
   },
-  categoryTabsScroll: {
+  categoryTabs: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 8,
-    paddingRight: 12,
+    gap: 6,
   },
   catTab: {
     paddingHorizontal: 12,
@@ -560,11 +588,54 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
     marginTop: 4,
   },
-  // ── Grid & Footer ─────────────────────────────────────────────────────────────
+  // ── Grid & Empty State ────────────────────────────────────────────────────────
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     width: '100%',
+  },
+  emptyStateCard: {
+    width: '100%',
+    backgroundColor: '#11101A',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(139, 92, 246, 0.25)',
+    paddingVertical: 36,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  emptyStateTitle: {
+    fontFamily: Fonts.pixel,
+    fontSize: 11,
+    color: '#F4F4F5',
+    textAlign: 'center',
+    includeFontPadding: false,
+    marginTop: 4,
+  },
+  emptyStateSubtitle: {
+    fontFamily: Fonts.pixel,
+    fontSize: 8,
+    color: '#94A3B8',
+    textAlign: 'center',
+    lineHeight: 14,
+    includeFontPadding: false,
+  },
+  emptyStateBtn: {
+    marginTop: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 6,
+    backgroundColor: '#222035',
+    borderWidth: 1,
+    borderColor: 'rgba(139, 92, 246, 0.60)',
+  },
+  emptyStateBtnText: {
+    fontFamily: Fonts.pixel,
+    fontSize: 8.5,
+    color: '#FFFFFF',
+    includeFontPadding: false,
   },
 });
 

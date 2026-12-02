@@ -454,14 +454,14 @@ const styles = StyleSheet.create({
   controlBtnText: {
     fontFamily: Fonts.heading,
     fontSize: FontSize['2xs'],
-    letterSpacing: 0.5,
+    includeFontPadding: false,
   },
   overlayCenter: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
-    zIndex: 100,
+    zIndex: 25,
   },
   startCard: {
     width: '100%',
@@ -484,15 +484,16 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize.xs,
     color: '#00E5FF',
-    letterSpacing: 0.8,
-    marginBottom: 4,
+    marginBottom: 6,
     textAlign: 'center',
+    includeFontPadding: false,
   },
   subMessageText: {
     fontFamily: Fonts.sans,
     fontSize: FontSize['2xs'],
     color: '#94A3B8',
-    letterSpacing: 0.4,
     textAlign: 'center',
+    lineHeight: 12,
+    includeFontPadding: false,
   },
 });

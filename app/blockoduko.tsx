@@ -358,7 +358,7 @@ export default function Blockoduko() {
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
 
         <GameHeader
-          title="BLOCKUDOKU"
+          title="BLOCKODOKU"
           category="PUZZLE"
           score={score}
           highScore={highScore}
@@ -366,7 +366,7 @@ export default function Blockoduko() {
           onBack={() => router.replace('/')}
         />
 
-        <View style={styles.container} onLayout={measureBoard}>
+        <View style={[styles.container, windowHeight < 650 && { paddingTop: 14 }]} onLayout={measureBoard}>
 
           {/* ── Board ── */}
           <View
@@ -571,6 +571,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize.xs,
     color: '#F4F4F5',
-    letterSpacing: 1.5,
+    includeFontPadding: false,
   },
 });

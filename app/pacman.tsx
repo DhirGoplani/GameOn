@@ -74,8 +74,8 @@ export default function PacmanGame() {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const isMobile = windowWidth < 600;
 
-  // Compute responsive maze cell size (without D-pad buttons, maze gets maximum screen area)
-  const verticalReserved = isMobile ? 150 : 160;
+  // Compute responsive maze cell size (reserving space for header, controls, infoBar, and bottom hint pill)
+  const verticalReserved = isMobile ? 215 : 225;
   const cellSize = Math.max(
     14,
     Math.min(
@@ -617,10 +617,10 @@ export default function PacmanGame() {
 
           {/* Low-Latency Swipe Gesture Hint Pill */}
           <View style={styles.gestureHintPill}>
-            <MaterialCommunityIcons name="gesture-swipe" size={16} color="#FACC15" />
-            <Text style={styles.gestureHintText}>
+            <MaterialCommunityIcons name="gesture-swipe" size={16} color="#FACC15" style={{ flexShrink: 0 }} />
+            <Text style={[styles.gestureHintText, isMobile && { fontSize: 7 }]}>
               {isMobile
-                ? 'SWIPE ANYWHERE TO STEER (UP • DOWN • LEFT • RIGHT)'
+                ? 'SWIPE ANYWHERE TO STEER'
                 : 'SWIPE SCREEN OR USE ARROW KEYS / WASD TO STEER'}
             </Text>
           </View>
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.pixel,
     fontSize: FontSize.xs,
     color: 'rgba(255,255,255,0.6)',
-    fontWeight: '700',
+    includeFontPadding: false,
   },
   actionSelector: {
     flexDirection: 'row',
@@ -698,8 +698,7 @@ const styles = StyleSheet.create({
   actionBtnText: {
     fontFamily: Fonts.pixel,
     fontSize: FontSize.xs,
-    fontWeight: '800',
-    letterSpacing: 1,
+    includeFontPadding: false,
   },
   infoBar: {
     width: '100%',
@@ -842,10 +841,12 @@ const styles = StyleSheet.create({
   gestureHintPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    maxWidth: '96%',
     gap: 8,
-    marginTop: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    marginTop: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
     borderRadius: 20,
     backgroundColor: 'rgba(250, 204, 21, 0.08)',
     borderWidth: 1,
@@ -855,6 +856,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.pixel,
     fontSize: FontSize['2xs'],
     color: '#FACC15',
-    letterSpacing: 0.5,
+    flexShrink: 1,
+    textAlign: 'center',
+    includeFontPadding: false,
   },
 });

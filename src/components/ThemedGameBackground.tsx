@@ -889,11 +889,6 @@ export default ThemedGameBackground;
 const styles = StyleSheet.create({
   backgroundImage: {
     ...StyleSheet.absoluteFillObject,
-    ...(Platform.OS === 'web' ? ({
-      objectPosition: 'center bottom',
-      backgroundPosition: 'center bottom',
-      backgroundSize: 'cover',
-    } as any) : {}),
   },
   container: {
     ...StyleSheet.absoluteFillObject,

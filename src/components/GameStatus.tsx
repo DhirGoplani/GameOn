@@ -109,17 +109,16 @@ const styles = StyleSheet.create({
   },
   labelText: {
     fontFamily: Fonts.sans,
-    fontWeight: '600',
-    fontSize: 9.5,
+    fontSize: 8.5,
     color: '#71717A',
-    letterSpacing: 1.2,
-    marginBottom: 2,
+    marginBottom: 4,
+    includeFontPadding: false,
   },
   valueText: {
     fontFamily: Fonts.pixel,
     fontSize: FontSize.xs,
     color: '#F4F4F5',
-    letterSpacing: 1,
+    includeFontPadding: false,
   },
   divider: {
     width: 1,

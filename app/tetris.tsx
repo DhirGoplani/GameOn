@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
-import { View, Text, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -10,7 +10,6 @@ import { Radius, Spacing } from '../src/theme/spacing';
 import { CyberBackground } from '../src/components/CyberBackground';
 import { GameHeader } from '../src/components/GameHeader';
 import { GameOverModal } from '../src/components/GameOverModal';
-import { screenWidth, screenHeight } from '../src/utils/dimensions';
 import { tapLight, notifySuccess, notifyError, tapMedium } from '../src/utils/haptics';
 import { useKeyboard, KeyboardKey } from '../src/hooks/useKeyboard';
 import Animated, { runOnJS, useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
@@ -76,8 +75,16 @@ AnimatedPieceCell.displayName = 'AnimatedPieceCell';
 import { useEngine, TetrisEngine } from '../src/engines';
 
 export default function Tetris() {
-  const [boardWidth, setBoardWidth] = useState(0);
-  const [cellSize, setCellSize] = useState(0);
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const isMobileLayout = windowWidth < 600;
+
+  const maxW = isMobileLayout
+    ? Math.min(windowWidth - 24, 380)
+    : Math.min(windowWidth - 260, 440);
+  const maxH = isMobileLayout
+    ? Math.max(windowHeight - 210, 260)
+    : Math.max(windowHeight - 120, 320);
+  const cellSize = Math.max(14, Math.floor(Math.min(maxW / COLS, maxH / ROWS)));
 
   const [gameState, engine] = useEngine(() => new TetrisEngine());
   const {
@@ -106,13 +113,6 @@ export default function Tetris() {
         }
       }
     });
-    
-    const maxW = Math.min(screenWidth - 32, 500); 
-    const maxH = screenHeight * 0.72;
-    const size = Math.floor(Math.min(maxW / COLS, maxH / ROWS));
-    
-    setCellSize(size);
-    setBoardWidth(size * COLS);
   }, []);
 
   useEffect(() => {
@@ -229,42 +229,89 @@ export default function Tetris() {
           onBack={() => { router.replace('/'); }}
         />
 
-        
-
-        <View style={styles.mainContent}>
-            
-            {/* Left Column: HOLD & LEVEL */}
-            <View style={styles.sideColumn}>
-                <View style={[styles.sideCard, glassmorphism(), !canHold && { opacity: 0.5 }]}>
-                    <Text style={[styles.sideTitle, { color: ACCENT }]}>HOLD</Text>
-                    <TouchableOpacity onPress={holdPiece} activeOpacity={0.7} style={styles.miniGrid}>
-                        {holdPieceData && holdPieceData.shape.map((row: number[], r: number) => (
-                            <View key={`hr-${r}`} style={{ flexDirection: 'row' }}>
-                                {row.map((val: number, c: number) => (
-                                    <View
-                                        key={`hc-${c}`}
-                                        style={[
-                                            styles.miniCell,
-                                            val ? { backgroundColor: holdPieceData.color, borderColor: 'rgba(255,255,255,0.6)' } : { backgroundColor: 'transparent', borderWidth: 0 }
-                                        ]}
-                                    >
-                                        {val ? <View style={styles.miniHighlight} /> : null}
-                                    </View>
-                                ))}
-                            </View>
-                        ))}
-                    </TouchableOpacity>
-                </View>
-                
-                <View style={[styles.levelCard, glassmorphism()]}>
-                    <Text style={styles.sideTitle}>LEVEL</Text>
-                    <Text style={[styles.levelText, { color: ACCENT }]}>{currentLevel}</Text>
-                </View>
+        {isMobileLayout && (
+          <View style={styles.mobileHudRow}>
+            <View style={[styles.mobileHudCard, glassmorphism(), !canHold && { opacity: 0.5 }]}>
+              <Text style={[styles.sideTitle, styles.mobileHudTitle, { color: ACCENT }]} numberOfLines={1}>HOLD</Text>
+              <TouchableOpacity onPress={holdPiece} activeOpacity={0.7} style={styles.mobileMiniGrid}>
+                {holdPieceData && holdPieceData.shape.map((row: number[], r: number) => (
+                  <View key={`mhr-${r}`} style={{ flexDirection: 'row' }}>
+                    {row.map((val: number, c: number) => (
+                      <View
+                        key={`mhc-${c}`}
+                        style={[
+                          styles.mobileMiniCell,
+                          val ? { backgroundColor: holdPieceData.color, borderColor: 'rgba(255,255,255,0.6)' } : { backgroundColor: 'transparent', borderWidth: 0 }
+                        ]}
+                      />
+                    ))}
+                  </View>
+                ))}
+              </TouchableOpacity>
             </View>
+
+            <View style={[styles.mobileHudCard, glassmorphism()]}>
+              <Text style={[styles.sideTitle, styles.mobileHudTitle]} numberOfLines={1}>LEVEL</Text>
+              <Text style={[styles.levelText, { color: ACCENT, fontSize: FontSize.lg }]} numberOfLines={1}>{currentLevel}</Text>
+            </View>
+
+            <View style={[styles.mobileHudCard, glassmorphism()]}>
+              <Text style={[styles.sideTitle, styles.mobileHudTitle, { color: ACCENT }]} numberOfLines={1}>NEXT</Text>
+              <View style={styles.mobileMiniGrid}>
+                {nextPiece.shape.map((row: number[], r: number) => (
+                  <View key={`mnr-${r}`} style={{ flexDirection: 'row' }}>
+                    {row.map((val: number, c: number) => (
+                      <View
+                        key={`mnc-${c}`}
+                        style={[
+                          styles.mobileMiniCell,
+                          val ? { backgroundColor: nextPiece.color, borderColor: 'rgba(255,255,255,0.6)' } : { backgroundColor: 'transparent', borderWidth: 0 }
+                        ]}
+                      />
+                    ))}
+                  </View>
+                ))}
+              </View>
+            </View>
+          </View>
+        )}
+
+        <View style={[styles.mainContent, isMobileLayout && styles.mainContentMobile]}>
+            
+            {/* Left Column: HOLD & LEVEL (Desktop/Tablet) */}
+            {!isMobileLayout && (
+              <View style={styles.sideColumn}>
+                  <View style={[styles.sideCard, glassmorphism(), !canHold && { opacity: 0.5 }]}>
+                      <Text style={[styles.sideTitle, { color: ACCENT }]} numberOfLines={1}>HOLD</Text>
+                      <TouchableOpacity onPress={holdPiece} activeOpacity={0.7} style={styles.miniGrid}>
+                          {holdPieceData && holdPieceData.shape.map((row: number[], r: number) => (
+                              <View key={`hr-${r}`} style={{ flexDirection: 'row' }}>
+                                  {row.map((val: number, c: number) => (
+                                      <View
+                                          key={`hc-${c}`}
+                                          style={[
+                                              styles.miniCell,
+                                              val ? { backgroundColor: holdPieceData.color, borderColor: 'rgba(255,255,255,0.6)' } : { backgroundColor: 'transparent', borderWidth: 0 }
+                                          ]}
+                                      >
+                                          {val ? <View style={styles.miniHighlight} /> : null}
+                                      </View>
+                                  ))}
+                              </View>
+                          ))}
+                      </TouchableOpacity>
+                  </View>
+                  
+                  <View style={[styles.levelCard, glassmorphism()]}>
+                      <Text style={styles.sideTitle} numberOfLines={1}>LEVEL</Text>
+                      <Text style={[styles.levelText, { color: ACCENT }]}>{currentLevel}</Text>
+                  </View>
+              </View>
+            )}
 
             {/* Center: THE BOARD */}
             <GestureDetector gesture={composedGesture}>
-                <View style={styles.boardWrapper}>
+                <View style={[styles.boardWrapper, isMobileLayout && { marginHorizontal: 0 }]}>
                     <View style={[styles.board, glassmorphism(), { padding: 2, borderRadius: 6 }]}>
                         {/* Grid Background */}
                         {grid.map((row: string[], r: number) => (
@@ -319,42 +366,44 @@ export default function Tetris() {
                         {!gameStarted && !gameOver && (
                           <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', zIndex: 50, backgroundColor: 'rgba(0,0,0,0.4)' }]}>
                             <View style={{ paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(0,0,0,0.6)' }}>
-                              <Text style={{ fontFamily: Fonts.heading, fontSize: FontSize.xl, color: Colors.white, textShadowColor: ACCENT, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 10, letterSpacing: 2 }}>START</Text>
+                              <Text style={{ fontFamily: Fonts.heading, fontSize: FontSize.xl, color: Colors.white, textShadowColor: ACCENT, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 10, includeFontPadding: false }}>START</Text>
                             </View>
                           </View>
                         )}
                         {isPaused && (
                           <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', zIndex: 50, backgroundColor: 'rgba(0,0,0,0.6)' }]}>
-                            <Text style={{ fontFamily: Fonts.heading, fontSize: 32, color: Colors.white, textShadowColor: ACCENT, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 10, letterSpacing: 4 }}>PAUSED</Text>
+                            <Text style={{ fontFamily: Fonts.heading, fontSize: 28, color: Colors.white, textShadowColor: ACCENT, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 10, includeFontPadding: false }}>PAUSED</Text>
                           </View>
                         )}
                     </View>
                 </View>
             </GestureDetector>
 
-            {/* Right Column: NEXT */}
-            <View style={styles.sideColumn}>
-                <View style={[styles.sideCard, glassmorphism()]}>
-                    <Text style={[styles.sideTitle, { color: ACCENT }]}>NEXT</Text>
-                    <View style={styles.miniGrid}>
-                        {nextPiece.shape.map((row: number[], r: number) => (
-                            <View key={`nr-${r}`} style={{ flexDirection: 'row' }}>
-                                {row.map((val: number, c: number) => (
-                                    <View
-                                        key={`nc-${c}`}
-                                        style={[
-                                            styles.miniCell,
-                                            val ? { backgroundColor: nextPiece.color, borderColor: 'rgba(255,255,255,0.6)' } : { backgroundColor: 'transparent', borderWidth: 0 }
-                                        ]}
-                                    >
-                                        {val ? <View style={styles.miniHighlight} /> : null}
-                                    </View>
-                                ))}
-                            </View>
-                        ))}
-                    </View>
-                </View>
-            </View>
+            {/* Right Column: NEXT (Desktop/Tablet) */}
+            {!isMobileLayout && (
+              <View style={styles.sideColumn}>
+                  <View style={[styles.sideCard, glassmorphism()]}>
+                      <Text style={[styles.sideTitle, { color: ACCENT }]} numberOfLines={1}>NEXT</Text>
+                      <View style={styles.miniGrid}>
+                          {nextPiece.shape.map((row: number[], r: number) => (
+                              <View key={`nr-${r}`} style={{ flexDirection: 'row' }}>
+                                  {row.map((val: number, c: number) => (
+                                      <View
+                                          key={`nc-${c}`}
+                                          style={[
+                                              styles.miniCell,
+                                              val ? { backgroundColor: nextPiece.color, borderColor: 'rgba(255,255,255,0.6)' } : { backgroundColor: 'transparent', borderWidth: 0 }
+                                          ]}
+                                      >
+                                          {val ? <View style={styles.miniHighlight} /> : null}
+                                      </View>
+                                  ))}
+                              </View>
+                          ))}
+                      </View>
+                  </View>
+              </View>
+            )}
         </View>
 
         <GameOverModal
@@ -386,6 +435,51 @@ const styles = StyleSheet.create({
       justifyContent: 'center',
       paddingHorizontal: Spacing[4],
   },
+  mainContentMobile: {
+      flexDirection: 'column',
+      justifyContent: 'flex-start',
+      paddingTop: Spacing[2],
+      paddingHorizontal: Spacing[2],
+  },
+  mobileHudRow: {
+      flexDirection: 'row',
+      alignItems: 'stretch',
+      justifyContent: 'center',
+      gap: 8,
+      paddingHorizontal: 12,
+      paddingTop: 6,
+      paddingBottom: 4,
+      width: '100%',
+      maxWidth: 380,
+      alignSelf: 'center',
+  },
+  mobileHudCard: {
+      flex: 1,
+      paddingVertical: 6,
+      paddingHorizontal: 8,
+      borderRadius: Radius.sm,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.1)',
+      minHeight: 54,
+  },
+  mobileHudTitle: {
+      fontSize: 7.5,
+      marginBottom: 4,
+  },
+  mobileMiniGrid: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 28,
+  },
+  mobileMiniCell: {
+      width: 10,
+      height: 10,
+      margin: 1,
+      borderWidth: 1,
+      borderRadius: 2,
+  },
   boardWrapper: {
     alignItems: 'center',
     marginHorizontal: Spacing[4],
@@ -407,8 +501,7 @@ const styles = StyleSheet.create({
     margin: 1, // Inner spacing
   },
   sideColumn: {
-      flex: 1,
-      maxWidth: 100,
+      width: 100,
       justifyContent: 'center',
       gap: Spacing[4],
   },
@@ -433,11 +526,12 @@ const styles = StyleSheet.create({
       fontSize: FontSize.xs,
       color: Colors.text.muted,
       marginBottom: Spacing[2],
-      letterSpacing: 2,
+      includeFontPadding: false,
   },
   levelText: {
       fontFamily: Fonts.heading,
       fontSize: FontSize.xl,
+      includeFontPadding: false,
       textShadowColor: ACCENT,
       textShadowOffset: { width: 0, height: 0 },
       textShadowRadius: 10,

@@ -356,10 +356,9 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize.xs,
     color: '#94A3B8',
-    letterSpacing: 2,
     marginBottom: Spacing[1],
+    includeFontPadding: false,
   },
-
   // Segmented
   segmented: {
     flexDirection: 'row',
@@ -380,7 +379,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize.xs,
     color: '#94A3B8',
-    letterSpacing: 0.5,
+    includeFontPadding: false,
   },
 
   // Scores
@@ -436,7 +435,7 @@ const styles = StyleSheet.create({
   turnText: {
     fontFamily: Fonts.heading,
     fontSize: FontSize.sm,
-    letterSpacing: 2,
+    includeFontPadding: false,
   },
   aiPulse: {
     width: 8, height: 8, borderRadius: 4,
@@ -493,6 +492,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: FontSize['2xs'],
     color: '#F4F4F5',
-    letterSpacing: 1.5,
+    includeFontPadding: false,
   },
 });

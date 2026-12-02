@@ -155,18 +155,20 @@ export class GameOverModal extends BaseModal<GameOverModalProps, GameOverModalSt
                 onPress={onHome}
                 style={({ pressed }) => [
                   styles.button,
+                  !isMobile ? { flex: 1 } : { width: '100%' },
                   styles.homeButton,
                   { opacity: pressed ? 0.75 : 1 },
                 ]}
               >
                 <Ionicons name="home-outline" size={16} color="#CBD5E1" />
-                <Text style={styles.homeButtonText}>LOBBY</Text>
+                <Text style={styles.homeButtonText} numberOfLines={1}>LOBBY</Text>
               </Pressable>
 
               <Pressable
                 onPress={onRestart}
                 style={({ pressed }) => [
                   styles.button,
+                  !isMobile ? { flex: 1 } : { width: '100%' },
                   styles.restartButton,
                   {
                     backgroundColor: accentColor,
@@ -176,7 +178,7 @@ export class GameOverModal extends BaseModal<GameOverModalProps, GameOverModalSt
                 ]}
               >
                 <Ionicons name="refresh" size={16} color={Colors.white} />
-                <Text style={styles.restartButtonText}>PLAY AGAIN</Text>
+                <Text style={styles.restartButtonText} numberOfLines={1}>PLAY AGAIN</Text>
               </Pressable>
             </View>
           </Animated.View>
@@ -219,10 +221,11 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: Fonts.heading,
-    fontSize: 16,
-    letterSpacing: 1.5,
+    fontSize: 15,
     marginBottom: 20,
     marginTop: 6,
+    textAlign: 'center',
+    includeFontPadding: false,
   },
   scoreSection: {
     alignItems: 'center',
@@ -230,21 +233,20 @@ const styles = StyleSheet.create({
   },
   scoreLabel: {
     fontFamily: Fonts.sans,
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 9,
     color: '#94A3B8',
-    letterSpacing: 1,
-    marginBottom: 6,
+    marginBottom: 8,
+    includeFontPadding: false,
   },
   scoreValue: {
     fontFamily: Fonts.pixel,
     color: Colors.white,
-    letterSpacing: 1.5,
+    includeFontPadding: false,
   },
   newRecordBadge: {
     marginTop: 10,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: 4,
     backgroundColor: 'rgba(245, 158, 11, 0.15)',
     borderWidth: 1,
@@ -252,10 +254,9 @@ const styles = StyleSheet.create({
   },
   newRecordText: {
     fontFamily: Fonts.sans,
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 9,
     color: '#FBBF24',
-    letterSpacing: 0.8,
+    includeFontPadding: false,
   },
   statsGrid: {
     width: '100%',
@@ -274,28 +275,27 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontFamily: Fonts.sans,
-    fontSize: 10,
-    fontWeight: '600',
+    fontSize: 8,
     color: '#94A3B8',
     marginBottom: 4,
-    letterSpacing: 0.5,
+    includeFontPadding: false,
   },
   statValue: {
     fontFamily: Fonts.pixel,
-    fontSize: 11,
+    fontSize: 10,
     color: '#E2E8F0',
-    letterSpacing: 0.5,
+    includeFontPadding: false,
   },
   actions: {
     width: '100%',
     gap: 10,
   },
   button: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
+    paddingHorizontal: 12,
     borderRadius: 6,
     gap: 6,
     minHeight: 42,
@@ -307,10 +307,9 @@ const styles = StyleSheet.create({
   },
   homeButtonText: {
     fontFamily: Fonts.sans,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 10,
     color: '#E2E8F0',
-    letterSpacing: 0.8,
+    includeFontPadding: false,
   },
   restartButton: {
     backgroundColor: '#222035',
@@ -319,10 +318,9 @@ const styles = StyleSheet.create({
   },
   restartButtonText: {
     fontFamily: Fonts.sans,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 10,
     color: Colors.white,
-    letterSpacing: 0.8,
+    includeFontPadding: false,
   },
 });
 
